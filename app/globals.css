@@ -1,0 +1,377 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+/* =================================
+   THE-7MEN CINEMATIC 3D HERO
+================================= */
+
+.cinema-hero {
+  position: relative;
+  min-height: 760px;
+  height: calc(100svh - 110px);
+  max-height: 1000px;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  background: #080808;
+  perspective: 1200px;
+}
+
+/* Cinematic fashion background */
+
+.cinema-background {
+  position: absolute;
+  inset: -5%;
+  z-index: -3;
+  background-image:
+    url("https://images.unsplash.com/photo-1523398002811-999ca8dec234?w=2000&q=85");
+  background-position: center 40%;
+  background-size: cover;
+  transform: scale(1.12);
+  animation: cinemaZoom 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes cinemaZoom {
+  from {
+    transform: scale(1.12) translate3d(-1%, 0, 0);
+  }
+  to {
+    transform: scale(1.25) translate3d(1%, -1%, 0);
+  }
+}
+
+/* Dark cinematic overlay */
+
+.cinema-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0,0,0,.96) 0%,
+      rgba(0,0,0,.78) 42%,
+      rgba(0,0,0,.18) 100%
+    ),
+    linear-gradient(
+      0deg,
+      #080808 0%,
+      transparent 35%,
+      rgba(0,0,0,.15) 100%
+    );
+}
+
+/* Giant floating number */
+
+.cinema-watermark {
+  position: absolute;
+  right: 3%;
+  top: 0;
+  z-index: -1;
+  color: rgba(255,255,255,.055);
+  font-size: clamp(350px, 65vw, 850px);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+  transform: rotateY(-15deg) translateZ(100px);
+  animation: watermarkFloat 8s ease-in-out infinite alternate;
+}
+
+@keyframes watermarkFloat {
+  from {
+    transform: rotateY(-15deg) translateY(0);
+  }
+  to {
+    transform: rotateY(12deg) translateY(-30px);
+  }
+}
+
+/* Main content */
+
+.cinema-grid {
+  width: 100%;
+  max-width: 1500px;
+  margin: auto;
+  padding: 100px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  transform-style: preserve-3d;
+}
+
+.cinema-copy {
+  max-width: 750px;
+  animation: cinemaEnter 1.2s ease-out both;
+}
+
+@keyframes cinemaEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(-45px, 20px, -100px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cinema-eyebrow {
+  margin-bottom: 30px;
+  color: #aaa;
+  font-size: 11px;
+  letter-spacing: .45em;
+}
+
+.cinema-title {
+  color: white;
+  font-size: clamp(58px, 8.5vw, 125px);
+  font-weight: 950;
+  letter-spacing: -.085em;
+  line-height: .88;
+  text-shadow: 0 15px 50px rgba(0,0,0,.5);
+}
+
+.cinema-title span {
+  color: #777;
+}
+
+.cinema-description {
+  max-width: 410px;
+  margin-top: 30px;
+  color: #ccc;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.cinema-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 30px;
+  margin-top: 38px;
+  padding: 19px 25px;
+  background: white;
+  color: black;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  transition: .35s ease;
+}
+
+.cinema-button:hover {
+  background: #aaa;
+  transform: translateY(-5px);
+}
+
+.cinema-button span {
+  font-size: 18px;
+}
+
+/* 3D orbital brand element */
+
+.cinema-orbit {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  animation: orbitFloat 6s ease-in-out infinite;
+}
+
+@keyframes orbitFloat {
+  0%, 100% {
+    transform: translateY(0) rotateX(-8deg);
+  }
+  50% {
+    transform: translateY(-22px) rotateX(8deg);
+  }
+}
+
+.orbit-ring {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+}
+
+.orbit-one {
+  transform: rotateX(65deg) rotateZ(-20deg);
+  animation: ringRotate 12s linear infinite;
+}
+
+.orbit-two {
+  width: 78%;
+  height: 115%;
+  border-color: rgba(255,255,255,.2);
+  transform: rotateY(65deg) rotateZ(20deg);
+  animation: ringRotate 15s linear infinite reverse;
+}
+
+@keyframes ringRotate {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.orbit-core {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 125px;
+  height: 125px;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 50%;
+  background: rgba(10,10,10,.5);
+  backdrop-filter: blur(12px);
+  color: white;
+  box-shadow: 0 0 70px rgba(255,255,255,.08);
+}
+
+.orbit-core strong {
+  font-size: 65px;
+  line-height: .9;
+  font-weight: 950;
+}
+
+.orbit-core span {
+  font-size: 8px;
+  letter-spacing: .4em;
+}
+
+/* Bottom information */
+
+.cinema-bottom {
+  position: absolute;
+  bottom: 30px;
+  left: 7%;
+  right: 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: #aaa;
+  font-size: 9px;
+  letter-spacing: .2em;
+}
+
+.cinema-bottom a {
+  color: white;
+  transition: .3s;
+}
+
+.cinema-bottom a:hover {
+  color: #888;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 700px) {
+  .cinema-hero {
+    min-height: 700px;
+    height: 85svh;
+  }
+
+  .cinema-grid {
+    padding: 80px 7%;
+  }
+
+  .cinema-title {
+    font-size: clamp(55px, 13vw, 85px);
+  }
+
+  .cinema-description {
+    font-size: 12px;
+  }
+
+  .cinema-orbit {
+    position: absolute;
+    width: 145px;
+    height: 145px;
+    right: -25px;
+    top: 80px;
+    opacity: .65;
+  }
+
+  .orbit-core {
+    width: 75px;
+    height: 75px;
+  }
+
+  .orbit-core strong {
+    font-size: 40px;
+  }
+
+  .cinema-bottom {
+    flex-wrap: wrap;
+    font-size: 8px;
+  }
+
+  .cinema-bottom span:nth-child(2) {
+    display: none;
+  }
+
+  .cinema-background {
+    background-position: 58% center;
+  }
+
+  .cinema-overlay {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(0,0,0,.88),
+        rgba(0,0,0,.4)
+      ),
+      linear-gradient(
+        0deg,
+        #080808,
+        transparent 60%
+      );
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-background,
+  .cinema-watermark,
+  .cinema-copy,
+  .cinema-orbit,
+  .orbit-ring {
+    animation: none !important;
+  }
+
+  .cinema-copy {
+    opacity: 1;
+    transform: none;
+  }
+}
