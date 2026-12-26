@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -662,10 +661,7 @@ export default function Home() {
       for (const size of productSizes) {
         const quantity = Number(productStock[size]);
 
-        if (
-          !Number.isSafeInteger(quantity) ||
-          quantity < 0
-        ) {
+        if (!Number.isSafeInteger(quantity) || quantity < 0) {
           throw new Error(`Enter a valid stock quantity for size ${size}.`);
         }
 
@@ -689,28 +685,26 @@ export default function Home() {
         tag: productTag.trim() || "NEW ARRIVAL",
       };
 
-      if (editingProductId !== null) {
+      const isEditing = editingProductId !== null;
+
+      if (isEditing) {
         const { error } = await supabase
           .from("products")
           .update(productData)
           .eq("id", editingProductId);
 
         if (error) throw new Error(error.message);
-
-        setProductMessage("Product updated successfully!");
       } else {
         const { error } = await supabase
           .from("products")
           .insert(productData);
 
         if (error) throw new Error(error.message);
-
-        setProductMessage("Product added successfully!");
       }
 
       resetProductForm();
       setProductMessage(
-        editingProductId !== null
+        isEditing
           ? "Product updated successfully!"
           : "Product added successfully!"
       );
@@ -779,13 +773,12 @@ export default function Home() {
       {/* NAVBAR */}
       <nav className="sticky top-0 z-40 border-b border-white/10 bg-[#090909]/95 px-5 py-5 backdrop-blur-md md:px-12">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between">
-          <a href="#home" className="group flex items-center gap-2">
-            <span className="text-2xl font-black tracking-[-2px] md:text-3xl">
-              THE<span className="text-teal-400">7</span>MEN
-            </span>
-            <span className="hidden text-[8px] font-bold tracking-[3px] text-neutral-500 sm:block">
-              STREET CULTURE
-            </span>
+          <a href="#home" className="flex items-center">
+            <img
+              src="/logo.jpeg"
+              alt="THE 7MEN Logo"
+              className="h-16 w-auto max-w-[240px] object-contain"
+            />
           </a>
 
           <div className="hidden items-center gap-9 text-[11px] font-bold tracking-[2px] md:flex">
@@ -1152,9 +1145,11 @@ export default function Home() {
 
       {/* FOOTER */}
       <footer className="border-t border-white/10 bg-black px-6 py-12 text-center">
-        <h2 className="text-4xl font-black tracking-[-2px]">
-          THE<span className="text-teal-400">7</span>MEN
-        </h2>
+        <img
+          src="/logo.jpeg"
+          alt="THE 7MEN Logo"
+          className="mx-auto h-16 w-auto max-w-[220px] object-contain"
+        />
 
         <p className="mt-4 text-[9px] font-bold tracking-[4px] text-neutral-500">
           STREETWEAR FOR THE NEW GENERATION
