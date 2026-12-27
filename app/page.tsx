@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -863,28 +864,31 @@ export default function Home() {
       </section>
 
       {/* PRODUCTS */}
-      <section id="products" className="bg-[#0b0b0b] px-5 py-20 md:px-12 md:py-28">
+      <section
+        id="products"
+        className="bg-[#0b0b0b] px-3 py-14 sm:px-5 sm:py-20 md:px-12 md:py-28"
+      >
         <div className="mx-auto max-w-[1500px]">
-          <div className="mb-12 flex flex-wrap items-end justify-between gap-5 md:mb-16">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-12 md:mb-16">
             <div>
               <div className="mb-4 flex items-center gap-3">
                 <span className="h-[2px] w-8 bg-teal-500" />
-                <p className="text-[10px] font-black tracking-[4px] text-teal-400">
+                <p className="text-[8px] font-black tracking-[3px] text-teal-400 sm:text-[10px] sm:tracking-[4px]">
                   THE LATEST RELEASE
                 </p>
               </div>
 
-              <h2 className="text-5xl font-black tracking-[-2px] md:text-7xl">
+              <h2 className="text-4xl font-black tracking-[-2px] sm:text-5xl md:text-7xl">
                 THE <span className="text-teal-400">DROP.</span>
               </h2>
 
-              <p className="mt-4 max-w-md text-sm leading-6 text-neutral-400">
+              <p className="mt-3 max-w-md text-xs leading-5 text-neutral-400 sm:mt-4 sm:text-sm sm:leading-6">
                 Everyday essentials. Street-ready attitude. Find your next
                 favourite piece.
               </p>
             </div>
 
-            <p className="text-xs font-bold tracking-[3px] text-neutral-500">
+            <p className="text-[8px] font-bold tracking-[2px] text-neutral-500 sm:text-xs sm:tracking-[3px]">
               THE 7MEN COLLECTION
             </p>
           </div>
@@ -901,55 +905,71 @@ export default function Home() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-9 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+            <div
+  style={{
+    display: "grid",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+    width: "100%",
+    gap: "8px",
+  }}
+>
               {products.map((product, index) => (
-                <div key={product.id} className="group">
-                  <div className="relative h-[420px] overflow-hidden bg-[#171717] sm:h-[460px]">
-                    <img
-                      src={product.images[0]}
-                      alt={product.name}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                    />
+                <div key={product.id} className="group min-w-0">
+                  {/* PRODUCT IMAGE */}
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#171717]">
+                    {product.images[0] ? (
+                      <img
+                        src={product.images[0]}
+                        alt={product.name}
+                        loading={index < 6 ? "eager" : "lazy"}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-center text-[10px] text-neutral-500">
+                        NO IMAGE
+                      </div>
+                    )}
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
 
-                    <span className="absolute left-4 top-4 bg-gradient-to-r from-teal-700 to-teal-500 px-3 py-2 text-[9px] font-black tracking-[2px]">
+                    <span className="absolute left-1 top-1 max-w-[90%] truncate bg-gradient-to-r from-teal-700 to-teal-500 px-1.5 py-1 text-[6px] font-black tracking-[1px] sm:left-3 sm:top-3 sm:px-3 sm:py-2 sm:text-[9px] sm:tracking-[2px]">
                       {product.tag}
                     </span>
 
-                    <span className="absolute bottom-4 right-4 text-5xl font-black text-white/70">
+                    <span className="absolute bottom-1 right-2 text-xl font-black text-white/70 sm:bottom-3 sm:right-3 sm:text-4xl">
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => setPreviewProduct(product)}
-                      className="absolute inset-0 flex items-end justify-center bg-black/20 pb-6 text-[10px] font-black tracking-[2px] text-white transition hover:bg-black/40 sm:opacity-0 sm:group-hover:opacity-100"
+                      className="absolute inset-0 flex items-end justify-center bg-black/20 pb-2 text-[7px] font-black tracking-[1px] text-white transition hover:bg-black/40 sm:pb-5 sm:text-[10px] sm:tracking-[2px] sm:opacity-0 sm:group-hover:opacity-100"
                     >
-                      VIEW ALL PHOTOS
+                      VIEW PHOTOS
                     </button>
                   </div>
 
-                  <div className="border-b border-white/10 pb-5 pt-6">
-                    <p className="text-[9px] font-bold tracking-[3px] text-teal-400">
+                  {/* PRODUCT DETAILS */}
+                  <div className="border-b border-white/10 pb-3 pt-3 sm:pb-5 sm:pt-6">
+                    <p className="truncate text-[7px] font-bold tracking-[1px] text-teal-400 sm:text-[9px] sm:tracking-[3px]">
                       {product.category}
                     </p>
 
-                    <div className="mt-2 flex items-center justify-between gap-3">
-                      <h3 className="text-xl font-black tracking-wide">
-                        {product.name}
-                      </h3>
-                      <p className="shrink-0 text-lg font-black">
-                        ₹{product.price}
-                      </p>
-                    </div>
+                    <h3 className="mt-1 min-h-[30px] break-words text-[10px] font-black leading-tight tracking-wide sm:mt-2 sm:min-h-0 sm:text-xl">
+                      {product.name}
+                    </h3>
 
-                    <div className="mt-6">
-                      <p className="mb-3 text-[10px] font-bold tracking-[2px] text-neutral-400">
+                    <p className="mt-1 text-xs font-black sm:mt-2 sm:text-lg">
+                      ₹{product.price}
+                    </p>
+
+                    {/* SIZE SELECTION */}
+                    <div className="mt-3 sm:mt-6">
+                      <p className="mb-2 text-[7px] font-bold tracking-[1px] text-neutral-400 sm:mb-3 sm:text-[10px] sm:tracking-[2px]">
                         SELECT SIZE
                       </p>
 
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1 sm:gap-2">
                         {product.available_sizes.map((size) => {
                           const available = Number(product.stock[size] || 0);
                           const selected = selectedSizes[product.id] === size;
@@ -964,7 +984,7 @@ export default function Home() {
                                   [product.id]: size,
                                 }))
                               }
-                              className={`min-w-11 border px-3 py-2.5 text-xs font-black transition ${
+                              className={`min-w-0 border px-1.5 py-1 text-[8px] font-black transition sm:min-w-11 sm:px-3 sm:py-2.5 sm:text-xs ${
                                 available <= 0
                                   ? "cursor-not-allowed border-neutral-800 text-neutral-700 line-through"
                                   : selected
@@ -979,17 +999,19 @@ export default function Home() {
                       </div>
 
                       {product.available_sizes.length === 0 && (
-                        <p className="text-xs text-red-400">
+                        <p className="text-[8px] text-red-400 sm:text-xs">
                           Currently unavailable
                         </p>
                       )}
                     </div>
 
+                    {/* ADD TO BAG */}
                     <button
                       onClick={() => addToCart(product.id)}
-                      className="mt-5 w-full bg-white py-4 text-[10px] font-black tracking-[3px] text-black transition hover:bg-teal-500"
+                      className="mt-3 w-full bg-white px-1 py-2.5 text-[7px] font-black tracking-[1px] text-black transition hover:bg-teal-500 sm:mt-5 sm:py-4 sm:text-[10px] sm:tracking-[3px]"
                     >
-                      ADD TO BAG +
+                      <span className="sm:hidden">ADD +</span>
+                      <span className="hidden sm:inline">ADD TO BAG +</span>
                     </button>
                   </div>
                 </div>
