@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -47,6 +46,9 @@ type Order = {
   created_at: string;
   payment_method?: string;
   payment_status?: string;
+  current_location?: string | null;
+  expected_delivery_date?: string | null;
+  delivered_at?: string | null;
 };
 
 type RazorpayResponse = {
@@ -137,10 +139,15 @@ export default function Home() {
   const [trackingPhone, setTrackingPhone] = useState("");
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [trackingError, setTrackingError] = useState("");
+
+  // UPDATED: Customer tracking includes shipment details.
   const [trackingResult, setTrackingResult] = useState<{
     id: number;
     status: string;
     created_at: string;
+    current_location?: string | null;
+    expected_delivery_date?: string | null;
+    delivered_at?: string | null;
   } | null>(null);
 
   const [placingOrder, setPlacingOrder] = useState(false);
@@ -523,10 +530,22 @@ export default function Home() {
     resetProductForm();
   }
 
+  // UPDATED: Automatically records delivered date when status becomes Delivered.
   async function updateOrderStatus(id: number, status: string) {
+    const existingOrder = orders.find((order) => order.id === id);
+
+    const updates: {
+      status: string;
+      delivered_at?: string | null;
+    } = { status };
+
+    if (status === "Delivered" && !existingOrder?.delivered_at) {
+      updates.delivered_at = new Date().toISOString();
+    }
+
     const { error } = await supabase
       .from("orders")
-      .update({ status })
+      .update(updates)
       .eq("id", id);
 
     if (error) {
@@ -537,9 +556,43 @@ export default function Home() {
 
     setOrders((previous) =>
       previous.map((order) =>
-        order.id === id ? { ...order, status } : order
+        order.id === id ? { ...order, ...updates } : order
       )
     );
+  }
+
+  // NEW: Update shipment location and delivery dates.
+  async function updateOrderTracking(
+    id: number,
+    field: "current_location" | "expected_delivery_date" | "delivered_at",
+    value: string
+  ) {
+    let updateValue: string | null = value || null;
+
+    if (field === "delivered_at" && value) {
+      updateValue = new Date(`${value}T12:00:00`).toISOString();
+    }
+
+    const { error } = await supabase
+      .from("orders")
+      .update({ [field]: updateValue })
+      .eq("id", id);
+
+    if (error) {
+      alert("Could not update shipment details.");
+      console.error(error);
+      return;
+    }
+
+    setOrders((previous) =>
+      previous.map((order) =>
+        order.id === id
+          ? { ...order, [field]: updateValue }
+          : order
+      )
+    );
+
+    alert("Shipment details updated successfully!");
   }
 
   async function deleteOrder(id: number) {
@@ -906,16 +959,15 @@ export default function Home() {
             </div>
           ) : (
             <div
-  style={{
-    display: "grid",
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-    width: "100%",
-    gap: "8px",
-  }}
->
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                width: "100%",
+                gap: "8px",
+              }}
+            >
               {products.map((product, index) => (
                 <div key={product.id} className="group min-w-0">
-                  {/* PRODUCT IMAGE */}
                   <div className="relative aspect-[3/4] overflow-hidden bg-[#171717]">
                     {product.images[0] ? (
                       <img
@@ -949,7 +1001,6 @@ export default function Home() {
                     </button>
                   </div>
 
-                  {/* PRODUCT DETAILS */}
                   <div className="border-b border-white/10 pb-3 pt-3 sm:pb-5 sm:pt-6">
                     <p className="truncate text-[7px] font-bold tracking-[1px] text-teal-400 sm:text-[9px] sm:tracking-[3px]">
                       {product.category}
@@ -963,7 +1014,6 @@ export default function Home() {
                       ₹{product.price}
                     </p>
 
-                    {/* SIZE SELECTION */}
                     <div className="mt-3 sm:mt-6">
                       <p className="mb-2 text-[7px] font-bold tracking-[1px] text-neutral-400 sm:mb-3 sm:text-[10px] sm:tracking-[2px]">
                         SELECT SIZE
@@ -1005,7 +1055,6 @@ export default function Home() {
                       )}
                     </div>
 
-                    {/* ADD TO BAG */}
                     <button
                       onClick={() => addToCart(product.id)}
                       className="mt-3 w-full bg-white px-1 py-2.5 text-[7px] font-black tracking-[1px] text-black transition hover:bg-teal-500 sm:mt-5 sm:py-4 sm:text-[10px] sm:tracking-[3px]"
@@ -1125,7 +1174,8 @@ export default function Home() {
               </p>
 
               <p className="mt-3 text-sm text-neutral-400">
-                Order placed: {new Date(trackingResult.created_at).toLocaleString()}
+                Order placed:{" "}
+                {new Date(trackingResult.created_at).toLocaleString()}
               </p>
 
               <p className="mt-5 text-[10px] font-black tracking-[3px] text-teal-400">
@@ -1135,6 +1185,54 @@ export default function Home() {
               <p className="mt-2 text-2xl font-black">
                 {trackingResult.status}
               </p>
+
+              {/* NEW: CURRENT SHIPMENT LOCATION */}
+              {trackingResult.current_location && (
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <p className="text-[10px] font-black tracking-[2px] text-neutral-500">
+                    CURRENT LOCATION
+                  </p>
+                  <p className="mt-2 text-lg font-bold text-white">
+                    {trackingResult.current_location}
+                  </p>
+                </div>
+              )}
+
+              {/* NEW: EXPECTED DELIVERY DATE */}
+              {trackingResult.expected_delivery_date && (
+                <div className="mt-5">
+                  <p className="text-[10px] font-black tracking-[2px] text-neutral-500">
+                    EXPECTED DELIVERY
+                  </p>
+                  <p className="mt-2 font-bold text-teal-400">
+                    {new Date(
+                      `${trackingResult.expected_delivery_date}T12:00:00`
+                    ).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+              )}
+
+              {/* NEW: ACTUAL DELIVERED DATE */}
+              {trackingResult.delivered_at && (
+                <div className="mt-5">
+                  <p className="text-[10px] font-black tracking-[2px] text-neutral-500">
+                    DELIVERED ON
+                  </p>
+                  <p className="mt-2 font-bold text-teal-400">
+                    {new Date(
+                      trackingResult.delivered_at
+                    ).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -2047,6 +2145,143 @@ export default function Home() {
                                       </div>
                                     </div>
                                   ))}
+                                </div>
+                              </div>
+
+                              {/* NEW: SHIPMENT TRACKING MANAGEMENT */}
+                              <div className="border-t border-white/15 py-6">
+                                <h4 className="mb-5 text-sm font-black tracking-[2px] text-teal-400">
+                                  SHIPMENT TRACKING
+                                </h4>
+
+                                <div className="grid gap-5 md:grid-cols-3">
+                                  {/* CURRENT LOCATION */}
+                                  <div>
+                                    <label className="mb-2 block text-[10px] font-bold tracking-[2px] text-neutral-400">
+                                      CURRENT LOCATION
+                                    </label>
+
+                                    <input
+                                      type="text"
+                                      value={order.current_location || ""}
+                                      onChange={(e) =>
+                                        setOrders((previous) =>
+                                          previous.map((item) =>
+                                            item.id === order.id
+                                              ? {
+                                                  ...item,
+                                                  current_location: e.target.value,
+                                                }
+                                              : item
+                                          )
+                                        )
+                                      }
+                                      placeholder="Example: Vijayawada"
+                                      className={inputStyle}
+                                    />
+
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateOrderTracking(
+                                          order.id,
+                                          "current_location",
+                                          order.current_location || ""
+                                        )
+                                      }
+                                      className="mt-3 w-full bg-teal-600 px-4 py-3 text-[10px] font-black tracking-[2px] hover:bg-teal-500"
+                                    >
+                                      SAVE LOCATION
+                                    </button>
+                                  </div>
+
+                                  {/* EXPECTED DELIVERY DATE */}
+                                  <div>
+                                    <label className="mb-2 block text-[10px] font-bold tracking-[2px] text-neutral-400">
+                                      EXPECTED DELIVERY DATE
+                                    </label>
+
+                                    <input
+                                      type="date"
+                                      value={order.expected_delivery_date || ""}
+                                      onChange={(e) =>
+                                        setOrders((previous) =>
+                                          previous.map((item) =>
+                                            item.id === order.id
+                                              ? {
+                                                  ...item,
+                                                  expected_delivery_date: e.target.value,
+                                                }
+                                              : item
+                                          )
+                                        )
+                                      }
+                                      className="w-full border border-neutral-700 bg-neutral-900 px-4 py-3 text-white outline-none"
+                                    />
+
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateOrderTracking(
+                                          order.id,
+                                          "expected_delivery_date",
+                                          order.expected_delivery_date || ""
+                                        )
+                                      }
+                                      className="mt-3 w-full bg-teal-600 px-4 py-3 text-[10px] font-black tracking-[2px] hover:bg-teal-500"
+                                    >
+                                      SAVE DELIVERY DATE
+                                    </button>
+                                  </div>
+
+                                  {/* ACTUAL DELIVERED DATE */}
+                                  <div>
+                                    <label className="mb-2 block text-[10px] font-bold tracking-[2px] text-neutral-400">
+                                      DELIVERED DATE
+                                    </label>
+
+                                    <input
+                                      type="date"
+                                      value={
+                                        order.delivered_at
+                                          ? order.delivered_at.slice(0, 10)
+                                          : ""
+                                      }
+                                      onChange={(e) =>
+                                        setOrders((previous) =>
+                                          previous.map((item) =>
+                                            item.id === order.id
+                                              ? {
+                                                  ...item,
+                                                  delivered_at: e.target.value
+                                                    ? new Date(
+                                                        `${e.target.value}T12:00:00`
+                                                      ).toISOString()
+                                                    : null,
+                                                }
+                                              : item
+                                          )
+                                        )
+                                      }
+                                      className="w-full border border-neutral-700 bg-neutral-900 px-4 py-3 text-white outline-none"
+                                    />
+
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateOrderTracking(
+                                          order.id,
+                                          "delivered_at",
+                                          order.delivered_at
+                                            ? order.delivered_at.slice(0, 10)
+                                            : ""
+                                        )
+                                      }
+                                      className="mt-3 w-full bg-teal-600 px-4 py-3 text-[10px] font-black tracking-[2px] hover:bg-teal-500"
+                                    >
+                                      SAVE DELIVERED DATE
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
 

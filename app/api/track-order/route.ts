@@ -236,7 +236,9 @@ export async function POST(request: Request) {
 
     const { data: order, error } = await supabase
       .from("orders")
-      .select("id, status, created_at")
+      .select(
+        "id, status, created_at, current_location, expected_delivery_date, delivered_at"
+      )
       .eq("id", orderId)
       .eq("customer->>phone", phone)
       .maybeSingle();
@@ -261,6 +263,9 @@ export async function POST(request: Request) {
       id: order.id,
       status: order.status,
       created_at: order.created_at,
+      current_location: order.current_location,
+      expected_delivery_date: order.expected_delivery_date,
+      delivered_at: order.delivered_at,
     });
   } catch (error) {
     console.error("Order API error:", error);

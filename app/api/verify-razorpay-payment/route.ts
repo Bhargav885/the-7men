@@ -26,7 +26,9 @@ export async function POST(request: Request) {
 
     if (
       typeof razorpay_order_id !== "string" ||
+      !razorpay_order_id.trim() ||
       typeof razorpay_payment_id !== "string" ||
+      !razorpay_payment_id.trim() ||
       typeof razorpay_signature !== "string" ||
       !/^[a-f0-9]{64}$/i.test(razorpay_signature)
     ) {
@@ -84,54 +86,56 @@ export async function POST(request: Request) {
       },
     });
 
-    const { data: existingPayment, error: lookupError } = await supabase
+    const { data: pendingOrder, error: orderError } = await supabase
       .from("orders")
-      .select("id, razorpay_order_id, payment_status")
-      .eq("razorpay_payment_id", razorpay_payment_id)
+      .select("id, total, payment_status, razorpay_payment_id")
+      .eq("razorpay_order_id", razorpay_order_id)
       .maybeSingle();
 
-    if (lookupError) {
-      console.error("Payment lookup error:", lookupError.message);
+    if (orderError) {
+      console.error("Order lookup error:", orderError.message);
       return NextResponse.json(
-        { error: "Could not check payment record." },
+        { error: "Could not find your order." },
         { status: 500 }
       );
     }
 
-    if (existingPayment) {
-      return NextResponse.json({
-        success: true,
-        order: { id: existingPayment.id },
-        message: "Payment already recorded.",
-      });
-    }
-
-    const { data: pendingOrder, error: orderError } = await supabase
-      .from("orders")
-      .select("id, total, payment_status")
-      .eq("razorpay_order_id", razorpay_order_id)
-      .maybeSingle();
-
-    if (orderError || !pendingOrder) {
+    if (!pendingOrder) {
       return NextResponse.json(
         { error: "Original order was not found." },
         { status: 404 }
       );
     }
 
-    if (pendingOrder.payment_status === "Paid") {
+    if (Number(pendingOrder.total) * 100 !== razorpayOrder.amount) {
       return NextResponse.json(
-        { error: "This order is already marked as paid." },
+        { error: "Order amount does not match payment." },
+        { status: 400 }
+      );
+    }
+
+    if (pendingOrder.payment_status === "Paid") {
+      if (pendingOrder.razorpay_payment_id === razorpay_payment_id) {
+        return NextResponse.json({
+          success: true,
+          order: { id: pendingOrder.id },
+          message: "Payment already recorded.",
+        });
+      }
+
+      return NextResponse.json(
+        { error: "This order has already been paid." },
         { status: 409 }
       );
     }
 
     if (
-      Number(pendingOrder.total) * 100 !== razorpayOrder.amount
+      pendingOrder.razorpay_payment_id &&
+      pendingOrder.razorpay_payment_id !== razorpay_payment_id
     ) {
       return NextResponse.json(
-        { error: "Order amount does not match payment." },
-        { status: 400 }
+        { error: "A different payment is already associated with this order." },
+        { status: 409 }
       );
     }
 
